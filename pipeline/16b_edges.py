@@ -30,7 +30,7 @@ def marks():
     import importlib.util,io,contextlib
     sp=importlib.util.spec_from_file_location('c','pipeline/15_cameras.py'); c=importlib.util.module_from_spec(sp)
     with contextlib.redirect_stdout(io.StringIO()): sp.loader.exec_module(c)
-    Q={**c.P,**{k:np.array(v) for k,v in json.load(open('data/solve0.json'))['free'].items()}}; return {n:(np.array([Q[k] for k,_,_ in f]),np.array([[a,b] for _,a,b in f],float),np.array([[.35 if k=='cn' else 1] for k,_,_ in f])) for n,f in c.F.items()}
+    Q={**c.P,**{k:np.array(v) for k,v in json.load(open('data/solve0.json'))['free'].items()}}; Q['onec']=Q['one']-np.array([0,0,24.]); return {n:(np.array([Q[k] for k,_,_ in f]),np.array([[a,b] for _,a,b in f],float),np.array([[.35 if k=='cn' else 1] for k,_,_ in f])) for n,f in c.F.items()}
 def pen(c,L,hm):
     X,T,w=L; R,U,f=axes(*c[3:6]); q=X-np.array(c[:3]); z=np.maximum(q@f,1); F=160/np.tan(np.radians(c[6])/2); e=np.hypot(*((np.c_[160+F*(q@R)/z,90-F*(q@U)/z]-T)*w).T)
     H,x0,y0=hm; j,i=int((c[1]-y0)/2),int((c[0]-x0)/2); in_=0<=j-4 and j+5<H.shape[0] and 0<=i-4 and i+5<H.shape[1] and H[j-4:j+5,i-4:i+5].max()>c[2]-4; return .012*np.minimum(e,20).mean()+.02*max(0,np.median(e)-3)+(.5 if in_ else 0)

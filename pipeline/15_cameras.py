@@ -24,11 +24,11 @@ F={'0905':[('cn',160.5,1),('pod',160,43),('cc1',87.5,70),('cc2',97.5,75),('ice',
 '0920':[('west2',166,60),('west1',142,67),('wbase',166,143),('hp1',95,-8),('hp2',71,-14),('cibc',269,-22)],
 '0318':[('cn',157.5,53),('pod',157.5,71),('scotia',174.5,71),('sky',77.5,65),('sw1',53.5,79),('sw2',43,80)],
 '0218':[('cn',165,54),('pod',165,69.5),('scotia',167.5,81),('sky',92,73),('sw1',72,88.5),('sw2',64.5,89.5)],
-'0120':[('cn',166,35),('pod',166,48),('fcp',121,55),('tdt',149,60),('mlg',45,148),('sky',71,49),('sw1',41,62),('sw2',36,62)],
+'0120':[('cn',166,35),('pod',166,48.5),('fcp',121,56),('tdt',149,60),('mlg',46,149),('sky',71,49),('sw1',41,62),('sw2',36,62.5),('aura',121,67),('scotia',97.5,57)],
 '0731':[('one',168.5,37),('obe',149,48),('fs',237,57),('y1',174,67),('el11',191,51.5),('w16',251,79),('man',205,77),('cn',225,61),('pod',225,70)],
 '0940':[('one',113,32.5),('obe',98,42),('fs',134.5,49),('y1',94,57),('el11',107,46),('man',147,64),('w16',129,66),('tw1',121,119),('tw2',154,124),('cn',237,45),('pod',237,56.5)],
 '0530':[('one',120,32.5),('obe',110,39),('fs',142.5,45),('el11',125.5,42),('tw1',165,70.5),('tw2',178,70.5),('cn',188,41),('pod',188,50.5)],
-'0154':[('cn',158,38),('pod',158,69),('obe',236,25),('scotia',32,76),('fcp',68,75),('aura',77,66)],
+'0154':[('cn',158,38),('pod',158,69),('obe',236,25),('scotia',32,76),('fcp',68,75),('aura',77,66),('onec',285,16)],
 '0130':[('aura',218,31),('u488',142,30),('hall',38,76)],
 '0540':[('sky',151,53),('aura',186,32),('scotia',197,61)],
 '0510':[('oval',150,98),('conv',143,79),('bc',266,119),('leg',42,108),('med',36,86),('mcl',207,54)],
@@ -44,14 +44,14 @@ if __name__=='__main__':
     names=[n for n in F]; fn=list(FREE); S=np.array([400,400,60,8,5,2,6.])
     def unpack(v): c={n:np.array(G[n])+v[i*7:i*7+7]*S for i,n in enumerate(names)}; o=len(names)*7; return c,{k:FREE[k]+v[o+3*i:o+3*i+3]*[30,30,30] for i,k in enumerate(fn)}
     def res(v):
-        c,fr=unpack(v); Q={**P,**fr}; r=[]
+        c,fr=unpack(v); Q={**P,**fr}; Q['onec']=Q['one']-np.array([0,0,24.]); r=[]
         for n in names:
             X=np.array([Q[k] for k,_,_ in F[n]]); uv,z=proj(c[n],X); t=np.array([[a,b] for _,a,b in F[n]]); e=(uv-t)/1.5; e[[k=='cn' for k,_,_ in F[n]],1]*=.25; e[z<50]=60; r+=list(np.clip(e,-200,200).ravel())
             r.append(c[n][5]/(.4 if n!='0801' else 30)); r.append((c[n][6]-G[n][6])/10)
             if HOR[n] is not None: y=90+160/np.tan(np.radians(c[n][6])/2)*np.tan(np.radians(c[n][4])); r.append((y-HOR[n])/3)
         for n in names: r.append(max(0,c[n][1]-2700)*.1 if n=='0540' else 0); r.append(min(0,c[n][2]-(30 if n=='0905' else 80))*.6)
         r+=list(v*.12); return np.array(r)
-    s=least_squares(res,np.zeros(len(names)*7+3*len(fn)),loss='soft_l1',f_scale=3,max_nfev=4000); c,fr=unpack(s.x); Q={**P,**fr}
+    s=least_squares(res,np.zeros(len(names)*7+3*len(fn)),loss='soft_l1',f_scale=3,max_nfev=4000); c,fr=unpack(s.x); Q={**P,**fr}; Q['onec']=Q['one']-np.array([0,0,24.])
     for n in names:
         uv,z=proj(c[n],np.array([Q[k] for k,_,_ in F[n]])); t=np.array([[a,b] for _,a,b in F[n]]); e=np.hypot(*(uv-t).T); print(n,np.round(c[n],1),'med',round(float(np.median(e)),1),{k:tuple(np.round(u-w,1).tolist()) for (k,_,_),u,w in zip(F[n],uv,t)})
     for k in fr: print(k,np.round(fr[k],1),np.round(inv(*fr[k][:2]),5),'h',round(fr[k][2]-float(ter(*fr[k][:2])[0]),1))

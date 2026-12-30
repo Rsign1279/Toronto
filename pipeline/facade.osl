@@ -8,7 +8,7 @@ shader facade(float bh=20, float rnd=.5, float sty=0, float zb=0, color tint=col
   if(abs(n[2])>.5){ /* roofs */
     if(s==8||s==7||s==6) Col=tint;
     else if(bh<13){ Col=mix(color(.045,.043,.045),color(.12,.09,.075),r2); if(r3>.8) Col=color(.17,.165,.16); Col*=.85+.3*cellnoise(P*2); }
-    else { Col=mix(color(.075,.073,.07),color(.24,.235,.23),r2*r2*r2); if(r3>.93) Col=color(.13,.17,.06); }
+    else { Col=mix(color(.075,.073,.07),color(.24,.235,.23),r2*r2*r2); if(r3>.975) Col=color(.13,.17,.06); }
     Col*=1+.35*dirt; Rough=.92; return; }
   vector t=normalize(vector(-n[1],n[0],0)); float uu=dot(P,t);
   float fh=(s==0||s==4||s==5)?3.9:3.0; float fl=floor(vv/fh), fv=vv/fh-fl;
@@ -20,7 +20,7 @@ shader facade(float bh=20, float rnd=.5, float sty=0, float zb=0, color tint=col
   int win=0; color wall=tint;
   if(s==0){ win=(fv>.24)&&fu>.045; wall=(fv<=.24)?mix(glass*.8,color(.13,.17,.19),r2*.7):color(.3,.31,.32); }
   else if(s==5){ win=(fv>.28)&&fu>.13; wall=tint; glass*=.45; }
-  else if(s==9){ float bz=noise("perlin",vector(uu*.09+fl*.13,fl*.5,rnd*50)); win=(fv>.36+.25*bz)&&fu>.04; wall=tint; }
+  else if(s==9){ float bz=noise("perlin",vector(uu*.09+fl*.13,fl*.5,rnd*50)); win=(fv>.5+.25*bz)&&fu>.04; wall=tint*.9; glass=mix(glass*1.8,tint,.35); }
   else if(s==1){ float bay=cellnoise(floor(uu/(md*3))+rnd*77); win=(fv>.1)&&fu>.05;
      win=(fv>(bay>.45?.1:.05))&&fu>.05; if(fv<=.1) wall=(bay>.45)?mix(tint,glass*1.5,.5)*.8:mix(tint*.6,glass,.65);
      else if(bay>.45&&fv<.43){ win=0; wall=mix(color(.20,.29,.30),tint,.3); }

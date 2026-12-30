@@ -36,15 +36,15 @@ for a in ('bh','rnd','sty','zb'): F.l(F.attr(a).outputs['Fac'],sc.inputs[a])
 F.l(F.attr('tint').outputs['Color'],sc.inputs['tint']); F.l(sc.outputs['Col'],b.inputs['Base Color']); F.l(sc.outputs['Rough'],b.inputs['Roughness']); F.l(sc.outputs['Ior'],b.inputs['IOR']); F.l(sc.outputs['Nout'],b.inputs['Normal'])
 b.inputs['Emission Color'].default_value=(1,.72,.4,1); F.l(sc.outputs['Emit'],b.inputs['Emission Strength']); F.l(b.outputs[0],F.o.inputs[0])
 # ---------- style assignment
-PAL={0:[(.30,.42,.48),(.24,.36,.42),(.36,.47,.46),(.22,.31,.40),(.45,.49,.5)],1:[(.5,.52,.52),(.36,.42,.43),(.55,.53,.48),(.28,.35,.38),(.62,.62,.6)],2:[(.42,.36,.28),(.46,.42,.36),(.31,.23,.17),(.38,.36,.34),(.52,.48,.42),(.26,.18,.13)],3:[(.21,.085,.06),(.24,.115,.085),(.28,.19,.13),(.17,.09,.075),(.3,.26,.21),(.34,.33,.31)],4:[(.52,.49,.43),(.43,.40,.35),(.57,.56,.53)],5:[(.035,.033,.032),(.06,.05,.045)]}
+PAL={0:[(.30,.45,.48),(.24,.38,.42),(.34,.49,.46),(.22,.34,.43),(.45,.51,.52),(.26,.42,.40)],1:[(.5,.52,.52),(.36,.42,.43),(.55,.53,.48),(.28,.35,.38),(.62,.62,.6)],2:[(.42,.36,.28),(.46,.42,.36),(.31,.23,.17),(.38,.36,.34),(.52,.48,.42),(.26,.18,.13)],3:[(.21,.085,.06),(.24,.115,.085),(.28,.19,.13),(.17,.09,.075),(.3,.26,.21),(.34,.33,.31)],4:[(.52,.49,.43),(.43,.40,.35),(.57,.56,.53)],5:[(.035,.033,.032),(.06,.05,.045)]}
 # published identities of individual towers: lat, lon, radius, style, colour
 NAMED=[(43.64257,-79.38706,60,6,(.42,.40,.36)),(43.6477,-79.3814,75,5,(.03,.028,.027)),(43.64877,-79.38165,40,4,(.72,.71,.69)),(43.6494,-79.3792,35,8,(.24,.075,.05)),(43.6463,-79.3800,50,0,(.62,.43,.15)),(43.6480,-79.3793,35,0,(.42,.44,.45)),
  (43.66967,-79.38610,45,9,(.70,.70,.68)),(43.67186,-79.38991,40,0,(.52,.60,.62)),(43.67159,-79.38766,26,4,(.60,.55,.47)),(43.67153,-79.38833,22,4,(.34,.24,.17)),(43.66914,-79.38839,80,4,(.42,.33,.26)),(43.6725,-79.39027,28,4,(.80,.77,.72)),(43.6535,-79.3841,70,4,(.48,.46,.42)),(43.6671,-79.3947,60,8,(.55,.56,.58)),(43.66445,-79.3995,75,6,(.42,.40,.37)),(43.6414,-79.3893,110,8,(.62,.62,.60)),
- (43.64074,-79.37527,28,4,(.60,.53,.42)),(43.64102,-79.37635,28,4,(.60,.53,.42)),(43.6399,-79.3782,75,4,(.62,.55,.44)),(43.64184,-79.37906,28,9,(.72,.73,.74)),(43.64187,-79.37966,28,9,(.72,.73,.74)),(43.64411,-79.37766,55,0,(.07,.17,.33)),(43.6443,-79.3767,45,0,(.07,.17,.33)),
+ (43.64085,-79.3757,48,4,(.62,.56,.46)),(43.64177,-79.37565,30,0,(.40,.56,.52)),(43.64302,-79.37666,35,0,(.20,.34,.32)),(43.66576,-79.38557,35,0,(.24,.36,.38)),(43.66480,-79.38519,40,0,(.26,.40,.42)),(43.66461,-79.38523,40,0,(.30,.44,.44)),(43.65357,-79.38386,60,4,(.60,.58,.53)),(43.6399,-79.3782,75,4,(.62,.55,.44)),(43.64184,-79.37906,28,9,(.72,.73,.74)),(43.64187,-79.37966,28,9,(.72,.73,.74)),(43.64411,-79.37766,55,0,(.07,.17,.33)),(43.6443,-79.3767,45,0,(.07,.17,.33)),
  (43.6420,-79.38159,28,1,(.62,.65,.66)),(43.6416,-79.38204,28,1,(.62,.65,.66)),(43.6594,-79.3830,55,0,(.22,.33,.42)),(43.65931,-79.38298,50,0,(.2,.31,.4)),(43.65547,-79.38918,45,0,(.2,.34,.44)),(43.6625,-79.3915,110,3,(.27,.13,.10)),(43.64533,-79.38462,45,0,(.34,.46,.55)),(43.6448,-79.37175,28,0,(.2,.3,.42)),(43.64455,-79.37102,28,0,(.2,.3,.42))]
 def style(M):
     n=len(M); h=M[:,3]; r=rng.random(n); q=rng.random(n); st=np.full(n,3)
-    st=np.where(h>13,np.select([r<.16,r<.36,r<.62,r<.82],[0,1,2,4],3),st); st=np.where(h>32,np.select([r<.3,r<.62,r<.88,r<.96],[0,1,2,4],5),st); st=np.where(h>85,np.select([r<.52,r<.86,r<.93,r<.97],[0,1,2,4],5),st)
+    st=np.where(h>13,np.select([r<.16,r<.36,r<.62,r<.82],[0,1,2,4],3),st); st=np.where(h>32,np.select([r<.36,r<.62,r<.88,r<.97],[0,1,2,4],5),st); st=np.where(h>85,np.select([r<.66,r<.90,r<.96,r<.985],[0,1,2,4],5),st)
     foot=M[:,4]*M[:,5]; st=np.where((h<13)&(foot>2500),np.where(q<.5,4,2),st)
     # west/north of the core is brick and concrete apartment country
     apt=(h>25)&(M[:,1]>2900)&(r<.6); st=np.where(apt,2,st)
@@ -75,7 +75,7 @@ O.box((0,0,(H1-30)/2),(2*W2-1.6,2*W2-1.6,H1-30),(.2,.13,.08),7)
 bands=[0,34,82,130,178,226,H1-30]
 for z in bands[1:]: O.box((0,0,z),(2*W2+.8,2*W2+.8,5.5),(.09,.065,.05),8)
 for sx,sy in[(1,1),(1,-1),(-1,1),(-1,-1)]:
-    O.box((sx*(W2-1),sy*(W2-1),(H1-30)/2),(2.6,2.6,H1-30),br,8)
+    O.box((sx*(W2-1),sy*(W2-1),(H1-30)/2),(2.8,2.8,H1-30),(.58,.50,.43),8)
 for f in range(4):
     ax=lambda t,z:[(t,-W2-.3,z),(W2+.3,t,z),(t,W2+.3,z),(-W2-.3,t,z)][f]
     for t in(-6.5,6.5): O.beam(ax(t,0),ax(t,H1-30),1.7,br)
@@ -154,6 +154,7 @@ def tree(i,mat,nl,size,shape):
     o=mesh(f'tree{i}',np.concatenate([T,np.array(tr)]).astype('f4'),mat=mat); S.collection.objects.unlink(o); tc.objects.link(o); return o
 for i,(m_,nl,s_,sh) in enumerate([(LM,900,.045,'r'),(LM,750,.05,'r'),(LM,1000,.042,'r'),(LM,600,.045,'r'),(BM,800,.11,'r'),(BM,650,.12,'r'),(EM,700,.04,'cone')]): tree(i,m_,nl,s_,sh)
 P=np.load('data/trees.npz')['p']; fm=np.load('data/far.npz')['m']; k=(fm[:,3]<11)&(np.hypot(fm[:,0],fm[:,1])<11000); q=fm[k]; q=np.repeat(q,2,0); q=q[rng.random(len(q))<.9]; an=rng.random(len(q))*6.283; rr=rng.uniform(9,17,len(q)); FP=np.c_[q[:,0]+rr*np.cos(an),q[:,1]+rr*np.sin(an),q[:,2],rng.uniform(8,16,len(q))]
+P[(P[:,1]<-1250),3]*=.62  # island planting is lower than the mainland street canopy
 P=np.concatenate([P,FP]).astype('f4'); print('tree instances',len(P))
 pm=bpy.data.meshes.new('tree_pts'); pm.vertices.add(len(P)); pm.vertices.foreach_set('co',P[:,:3].ravel()); w=np.array([.17,.15,.17,.13,.19,.14,.05]); 
 for k_,t_,v_ in(('ht','FLOAT',P[:,3]),('rot','FLOAT',rng.random(len(P))*6.283),('kind','INT',rng.choice(7,len(P),p=w))): pm.attributes.new(k_,t_,'POINT').data.foreach_set('value',v_.astype('i4' if t_=='INT' else 'f4'))
@@ -164,4 +165,4 @@ L_=ng.links.new; L_(gi.outputs[0],ip.inputs['Points']); L_(ci.outputs[0],ip.inpu
 # ---------- light, camera, render
 W_=bpy.data.worlds.new('w'); S.world=W_; W_.use_nodes=True; nt=W_.node_tree; sky=nt.nodes.new('ShaderNodeTexSky'); print('sky types',[e.identifier for e in sky.bl_rna.properties['sky_type'].enum_items]); nt.links.new(sky.outputs[0],nt.nodes['Background'].inputs[0]); sky.name='sky'
 c=bpy.data.cameras.new('cam'); co_=bpy.data.objects.new('cam',c); S.collection.objects.link(co_); S.camera=co_; c.clip_end=2e5; c.clip_start=1
-bpy.ops.wm.save_as_mainfile(filepath=root+'/data/scene.blend',compress=False); print('saved',os.path.getsize('data/scene.blend')/1e9)
+bpy.ops.wm.save_as_mainfile(filepath=root+'/'+os.environ.get('SCENE','data/scene.blend'),compress=False); print('saved',os.path.getsize(os.environ.get('SCENE','data/scene.blend'))/1e9)

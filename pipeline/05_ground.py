@@ -59,7 +59,7 @@ def scatter(prob,lo,hi):
     j,i=np.where(rng.random(prob.shape,dtype='f4')<prob); return np.c_[N.x0+i+rng.random(len(i)),N.y1-j-rng.random(len(i)),rng.uniform(lo,hi,len(i))]
 # campus lawns and Queen's Park have mature trees the street inventory omits
 pk=np.zeros((N.H,N.W),'u1'); gg,ga=rd('green-spaces.gpkg',['AREA_CLASS'],bb); N.poly(pk,gg[ga['AREA_CLASS']=='Park'],255); cx,cy=[float(q) for q in ll(-79.3940,43.6628)]; YY,XX=np.ogrid[:N.H,:N.W]; camp=((XX+N.x0-cx)**2+(N.y1-YY-cy)**2)<430**2; G_=im.astype(int); turf=(G_[...,1]-G_[...,0]>22)&(G_[...,1]-G_[...,2]>50); bad|=turf
-P.append(scatter(np.where((tm>0)&~bad,1/38,0),10,19)); P.append(scatter(np.where((pk>0)&(tm==0)&~bad,1/260,0),8,17)); P.append(scatter(np.where(camp&(tm==0)&(pk==0)&~bad,1/330,0),8,17)); P.append(scatter(np.where((tm==0)&~bad,np.clip(low-.05,0,.22)/(7-3.6*np.clip((N.y1-YY-2300)/1200,0,1)),0),8,18))
+P.append(scatter(np.where((tm>0)&~bad,1/38,0),10,19)); P.append(scatter(np.where((pk>0)&(tm==0)&~bad,1/170,0),8,17)); P.append(scatter(np.where(camp&(tm==0)&(pk==0)&~bad,1/130,0),8,17)); P.append(scatter(np.where((tm==0)&~bad,np.clip(low-.05,0,.22)/(7-3.6*np.clip((N.y1-YY-2300)/1200,0,1)),0),8,18))
 P=np.concatenate(P); ix=((P[:,0]-N.x0)).astype(int); iy=((N.y1-P[:,1])).astype(int); k=(ix>=0)&(iy>=0)&(ix<N.W)&(iy<N.H); P=P[k]; k=wat[iy[k],ix[k]]==0; P=P[k]
 np.savez('data/trees.npz',p=np.c_[P[:,0],P[:,1],Terrain('data/terrain.npz')(P[:,0],P[:,1]),P[:,2]].astype('f4')); print('trees',len(P),'street',ns)
 v=cv2.resize(im[...,::-1],None,fx=.16,fy=.16,interpolation=cv2.INTER_AREA); v[cv2.resize(wat,v.shape[1::-1])>99]=(140,90,30); cv2.imwrite('/tmp/claude-0/s/157001992711/scratchpad/map.png',v)

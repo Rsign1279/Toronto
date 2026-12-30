@@ -24,7 +24,7 @@ def sky_of(c):
     xs=np.arange(320)+.5-160; r=np.radians(c[5]); p=np.radians(c[4]); hy=90-(-F*np.tan(p)-0)*1.0  # horizon
     hor=90+(F*np.tan(p)+xs*np.sin(r))/np.cos(r); return np.minimum(s,hor)
 def run(n):
-    c0=np.array(J['cams'][n]); ref=score.skyline(score.load(f'reference/frames/t{n}.png')); X=c15.F[n]; Q={**c15.P,'one':one,'sky':sky,'el11':el11}; w=np.array([[.35 if k=='cn' else 1] for k,_,_ in X]); T=np.array([[a,b] for _,a,b in X]); XX=np.array([Q[k] for k,_,_ in X])
+    c0=np.array(J['cams'][n]); ref=score.skyline(score.load(f'reference/frames/t{n}.png')); X=c15.F[n]; Q={**c15.P,'one':one,'sky':sky,'el11':el11,'onec':one-np.array([0,0,24.])}; w=np.array([[.35 if k=='cn' else 1] for k,_,_ in X]); T=np.array([[a,b] for _,a,b in X]); XX=np.array([Q[k] for k,_,_ in X])
     S=np.array([60,60,15,1.,.4,.2,1.5]); ok=~np.isnan(ref)&(ref<150)
     if n in('0540','0801'): ok[305:]=False
     def cost(v):

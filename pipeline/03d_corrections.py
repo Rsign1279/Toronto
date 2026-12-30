@@ -5,6 +5,10 @@ import numpy as np,json,cv2
 from geo import *
 d=np.load('data/city.npz'); V,I,M=d['v'],d['i'],d['m']; c=V.mean(1); x,y=[float(q) for q in ll(-79.38914,43.67115)]
 k=(np.hypot(c[:,0]-x,c[:,1]-y)<52)&(V[...,2].max(1)>62)&np.isin(I,np.unique(I[(np.hypot(c[:,0]-x,c[:,1]-y)<52)&(c[:,2]>230)])); print('cut',k.sum()); V,I=V[~k],I[~k]
+# 8 Wellesley St W (43.66504 N 79.38531 W): the footprint prism is flat, the built crown slopes down to the west
+wx,wy=[float(q) for q in ll(-79.38531,43.66504)]; P=V.reshape(-1,3); w=(np.hypot(P[:,0]-wx,P[:,1]-wy)<32)&(P[:,2]>150); 
+if w.any():
+    zt=P[w,2].max(); w&=P[:,2]>zt-1; q=P[w,0]; P[w,2]-=16*(q.max()-q)/np.ptp(q); V=P.reshape(-1,3,3); print('8 Wellesley crown sloped',w.sum())
 ex,ey,ez=json.load(open('data/solve0.json'))['free']['el11']; g=float(Terrain('data/terrain.npz')(ex,ey)[0]); a=np.radians(-16.6); R=np.array([[np.cos(a),np.sin(a)],[-np.sin(a),np.cos(a)]]); T=[]
 for hw,hd,z0,z1 in((13,12,g-1.5,ez-14),(9,8.5,ez-14,ez)):
     b=np.array([[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]])@R+[ex,ey]; B=np.c_[b,[z0]*4]; U=np.c_[b,[z1]*4]

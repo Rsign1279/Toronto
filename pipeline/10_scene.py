@@ -73,7 +73,7 @@ class B:
 O=B(); br=(.42,.25,.13); W2=17.5; hx,hy=W2,W2; dk=(.035,.032,.03)
 O.box((0,0,(H1-30)/2),(2*W2-1.6,2*W2-1.6,H1-30),(.2,.13,.08),7)
 bands=[0,34,82,130,178,226,H1-30]
-for z in bands[1:]: O.box((0,0,z),(2*W2+.8,2*W2+.8,5.5),(.09,.065,.05),8)
+for z in bands[1:]: O.box((0,0,z),(2*W2+2.6,2*W2+2.6,8),(.05,.04,.035),8)
 for sx,sy in[(1,1),(1,-1),(-1,1),(-1,-1)]:
     O.box((sx*(W2-1),sy*(W2-1),(H1-30)/2),(2.8,2.8,H1-30),(.58,.50,.43),8)
 for f in range(4):
@@ -154,7 +154,7 @@ def tree(i,mat,nl,size,shape):
     o=mesh(f'tree{i}',np.concatenate([T,np.array(tr)]).astype('f4'),mat=mat); S.collection.objects.unlink(o); tc.objects.link(o); return o
 for i,(m_,nl,s_,sh) in enumerate([(LM,900,.045,'r'),(LM,750,.05,'r'),(LM,1000,.042,'r'),(LM,600,.045,'r'),(BM,800,.11,'r'),(BM,650,.12,'r'),(EM,700,.04,'cone')]): tree(i,m_,nl,s_,sh)
 P=np.load('data/trees.npz')['p']; fm=np.load('data/far.npz')['m']; k=(fm[:,3]<11)&(np.hypot(fm[:,0],fm[:,1])<11000); q=fm[k]; q=np.repeat(q,2,0); q=q[rng.random(len(q))<.9]; an=rng.random(len(q))*6.283; rr=rng.uniform(9,17,len(q)); FP=np.c_[q[:,0]+rr*np.cos(an),q[:,1]+rr*np.sin(an),q[:,2],rng.uniform(8,16,len(q))]
-P[(P[:,1]<-1250),3]*=.62  # island planting is lower than the mainland street canopy
+P[(P[:,1]<-1250),3]*=.78  # island planting is lower than the mainland street canopy
 P=np.concatenate([P,FP]).astype('f4'); print('tree instances',len(P))
 pm=bpy.data.meshes.new('tree_pts'); pm.vertices.add(len(P)); pm.vertices.foreach_set('co',P[:,:3].ravel()); w=np.array([.17,.15,.17,.13,.19,.14,.05]); 
 for k_,t_,v_ in(('ht','FLOAT',P[:,3]),('rot','FLOAT',rng.random(len(P))*6.283),('kind','INT',rng.choice(7,len(P),p=w))): pm.attributes.new(k_,t_,'POINT').data.foreach_set('value',v_.astype('i4' if t_=='INT' else 'f4'))

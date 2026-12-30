@@ -14,7 +14,9 @@ for q,i in zip(G,k):
         r=np.array(p.exterior.coords)[:-1]
         if len(r)<3: continue
         x,y=merc(r[:,0],r[:,1]); r=np.c_[x,y]; c=np.array(p.centroid.coords[0]); c=np.array(merc(*c)).ravel(); M.append((c[0],c[1],0,h[i],*np.ptp(r,0),0)); 
-        n=len(r); t=ec.triangulate_float64(r,np.array([n],'u4')).reshape(-1,3); B=np.c_[r,np.full(n,-2.)]; U=np.c_[r,np.full(n,h[i])]; j=np.roll(np.arange(n),-1)
+        n=len(r); t=ec.triangulate_float64(r,np.array([n],'u4')).reshape(-1,3); B=np.c_[r,np.full(n,-1.2)]; U=np.c_[r,np.full(n,h[i])]; j=np.roll(np.arange(n),-1)
         w=np.concatenate([U[t],np.stack([B,B[j],U[j]],1),np.stack([B,U[j],U],1)]); V.append(w); I.append(np.full(len(w),len(M)-1,'i4'))
-M=np.array(M,'f4'); M[:,2]=ter(M[:,0],M[:,1]); V=np.concatenate(V).astype('f4'); I=np.concatenate(I); V[...,2]+=M[I,2][:,None]
+M=np.array(M,'f4'); M[:,2]=ter(M[:,0],M[:,1]); V=np.concatenate(V).astype('f4'); I=np.concatenate(I); lo=np.full((len(M),2),1e9); hi=-lo
+for q in range(2): np.minimum.at(lo[:,q],I,V[...,q].min(1)); np.maximum.at(hi[:,q],I,V[...,q].max(1))
+M[:,2]=(M[:,2]+ter(*((lo+hi)/2).T))/2; V[...,2]+=M[I,2][:,None]
 np.savez('data/far.npz',v=V,i=I,m=M); print('far',len(M),'tris',len(V))

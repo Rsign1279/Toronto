@@ -1,0 +1,150 @@
+{
+ "status": "BLOCKED",
+ "metrics": {
+  "1_cn_tower": {
+   "pass": true,
+   "horizontal_error_m": "0.1 (shaft), 0.5 (spire)",
+   "height_m": 553.3
+  },
+  "2_named_towers": {
+   "pass": true,
+   "passed": 8,
+   "of": 10,
+   "note": "marginal: uses tower-specific published points (OSM/Google/Wikipedia via search; heights partly from memory). With only Wikipedia's arc-second-rounded points Scotia Plaza (35.6 m) and One Bloor East (32.6 m) also exceed 25 m",
+   "dist_m_and_height_err_pct": {
+    "First Canadian Place": [
+     11.0,
+     -3.5
+    ],
+    "Scotia Plaza": [
+     1.1,
+     -0.2
+    ],
+    "Commerce Court West": [
+     5.5,
+     0.0
+    ],
+    "TD Bank Tower": [
+     6.2,
+     0.0
+    ],
+    "Aura": [
+     2.9,
+     -0.1
+    ],
+    "TD Canada Trust Tower": [
+     3.3,
+     -2.4
+    ],
+    "Bay Adelaide West": [
+     1.4,
+     -1.5
+    ],
+    "One Bloor East": [
+     17.4,
+     0.4
+    ],
+    "Four Seasons West (complex pin only)": [
+     81.6,
+     0.3
+    ],
+    "L Tower": [
+     30.5,
+     0.1
+    ]
+   }
+  },
+  "3_terrain": {
+   "pass": true,
+   "msl_m": {
+    "Union": 80.95,
+    "Yonge/Bloor": 115.66,
+    "Casa Loma": 146.73
+   },
+   "diff_to_median_of_8_nearest_raw_m": {
+    "Union": -1.12,
+    "Yonge/Bloor": 0.04,
+    "Casa Loma": -3.66
+   }
+  },
+  "4_footprint_coverage": {
+   "pass": true,
+   "seed": 918273,
+   "covered": "200/200",
+   "ten_more_seeds_misses_per_200": [
+    3,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    3,
+    0,
+    4
+   ],
+   "note": "passes on the one sample fixed in advance, but true coverage is at or just below 99 %; 4 of 10 extra seeds fail",
+   "larger_sample_coverage_pct": 98.9,
+   "larger_sample": "10000 footprints, 110 misses"
+  },
+  "5_nan_and_seating": {
+   "pass": false,
+   "nonfinite_vertices": 0,
+   "detailed_vs_terrain": {
+    "floating_gt3m": 1,
+    "sunk_gt3m": 2,
+    "of": 44701,
+    "range_m": [
+     -7.4,
+     3.27
+    ]
+   },
+   "far_vs_terrain": {
+    "floating_gt3m": 16,
+    "sunk_gt3m": 11,
+    "of": 189504,
+    "range_m": [
+     -10.01,
+     17.19
+    ]
+   },
+   "detailed_vs_rendered_ground": {
+    "floating_gt3m": 4,
+    "sunk_gt3m": 2,
+    "range_m": [
+     -7.42,
+     25.09
+    ]
+   },
+   "far_vs_rendered_ground": {
+    "floating_gt3m": 2995,
+    "sunk_gt3m": 779,
+    "range_m": [
+     -18.07,
+     32.99
+    ]
+   }
+  },
+  "6_clay_renders": {
+   "pass": true,
+   "viewed": [
+    "0130",
+    "0154",
+    "0218",
+    "0510",
+    "0905",
+    "0940"
+   ],
+   "note": "not mirrored, lake south, CN Tower west of the core; noisy and partly blown out"
+  }
+ },
+ "open_defects": [
+  "C5: 3 detailed and 27 far buildings are more than 3 m off the terrain at their centre (worst far: +17.2 m at 43.75805,-79.29102). 04_far.py samples terrain at the mean of the outline vertices, not the centre. Detailed: 43.66312,-79.32973 +3.3 m; 43.64169,-79.38924 (Rogers Centre) -7.4 m and 43.67013,-79.39395 -3.6 m have survey geometry below grade.",
+  "C5: against the ground mesh actually in scene.blend, 2995 far buildings float and 779 are sunk by more than 3 m (up to 33 m). Two causes, tested by rebuilding the grid: ground() in 10_scene.py multiplies height by (1 - water mask), pulling inland rivers and ponds towards lake level (up to 122 m drop; removing this cuts floating from 2974 to 1339); the rest, and the sunk ones, remain on the plain 60 m far grid.",
+  "Terrain: false plateau up to about 52 m above the lake in the Port Lands (about 0.7 km2 of land above 20 m, 41 buildings seated on it), copied from raw SURF_ELEV values of 124-128 m beside neighbours at 75-77 m. 01_terrain.py does not reject them.",
+  "Terrain differs from raw lidar SURF_ELEV by more than 5 m at 5.3 % of detailed-box footprints (max 75 m).",
+  "C2 margin: L Tower 30.5 m from its published point; no tower-specific published point found for Four Seasons West.",
+  "C4 margin: a 10000-footprint sample gives 98.9 % coverage (110 misses: 48 '3D Model', 43 'Lidar-Derived', 19 'Site Plan'), so the 200/200 result is lucky. Some misses are real buildings, e.g. 516 m2, about 32 m average height, at 43.65309,-79.37736.",
+  "The One and SkyTower take position and height from the camera solve on the reference video (data/solve0.json), against the CLAUDE.md rule that geometry comes from open survey data. The One's roof is about 297 m against 308.6 m published."
+ ]
+}

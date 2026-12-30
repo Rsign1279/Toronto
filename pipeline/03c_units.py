@@ -10,7 +10,7 @@ g=coo_matrix((np.ones(2*n,'i1'),(np.r_[iv[:,0],iv[:,1]],np.r_[iv[:,1],iv[:,2]]))
 k=I.astype('i8')*(lab.max()+1)+c; u,ci=np.unique(k,return_inverse=True); feat=(u//(lab.max()+1)).astype(int); m=len(u)
 lo=np.full((m,3),1e9); hi=np.full((m,3),-1e9)
 for j in range(3): np.minimum.at(lo,ci,V[:,j]); np.maximum.at(hi,ci,V[:,j])
-z0=M[feat,2]; h=hi[:,2]-z0; A=(hi[:,0]-lo[:,0])*(hi[:,1]-lo[:,1]); tower=(h>22)&(A>120)&(lo[:,2]-z0<.55*h); newid=np.full(m,-1); NM=[]; ctr=(lo+hi)/2
+z0=M[feat,2]; h=hi[:,2]-z0; A=(hi[:,0]-lo[:,0])*(hi[:,1]-lo[:,1]); tower=(h>22)&(A>120)&(lo[:,2]-z0<2.5); newid=np.full(m,-1); NM=[]; ctr=(lo+hi)/2
 nt=np.bincount(feat[tower],minlength=len(M)); o=np.argsort(feat,kind='stable'); b=np.searchsorted(feat[o],np.arange(len(M)+1))
 for f in range(len(M)):
     cs=o[b[f]:b[f+1]]

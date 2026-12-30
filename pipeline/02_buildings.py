@@ -27,7 +27,9 @@ def work(f):
         if not t: continue
         v=np.concatenate(t); v=v/K; v[...,0],v[...,1]=ll(v[...,0],v[...,1])
         lo=v.reshape(-1,3).min(0); hi=v.reshape(-1,3).max(0); c=(lo+hi)/2
-        z=float(T(c[0],c[1])[0]); v[...,2]+=z
+        z=float(T(c[0],c[1])[0]); lz=lo[2]
+        if lz>1.5: v[...,2]-=lz; hi[2]-=lz; lo[2]=0  # floating models sit down
+        v[...,2]=np.maximum(v[...,2],-1.5)+z; lo[2]=max(lo[2],-1.5)  # below-grade parts (stadium bowl) are cut at the ground
         # drop horizontal faces at the base: never visible
         base=(v[...,2]<z+lo[2]+.05).all(1); v=v[~base]
         if not len(v): continue

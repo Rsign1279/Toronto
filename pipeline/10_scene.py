@@ -39,7 +39,7 @@ b.inputs['Emission Color'].default_value=(1,.72,.4,1); F.l(sc.outputs['Emit'],b.
 PAL={0:[(.30,.42,.48),(.24,.36,.42),(.36,.47,.46),(.22,.31,.40),(.45,.49,.5)],1:[(.5,.52,.52),(.36,.42,.43),(.55,.53,.48),(.28,.35,.38),(.62,.62,.6)],2:[(.42,.36,.28),(.46,.42,.36),(.31,.23,.17),(.38,.36,.34),(.52,.48,.42),(.26,.18,.13)],3:[(.21,.085,.06),(.24,.115,.085),(.28,.19,.13),(.17,.09,.075),(.3,.26,.21),(.34,.33,.31)],4:[(.52,.49,.43),(.43,.40,.35),(.57,.56,.53)],5:[(.035,.033,.032),(.06,.05,.045)]}
 # published identities of individual towers: lat, lon, radius, style, colour
 NAMED=[(43.64257,-79.38706,60,6,(.42,.40,.36)),(43.6477,-79.3814,75,5,(.03,.028,.027)),(43.64877,-79.38165,40,4,(.72,.71,.69)),(43.6494,-79.3792,35,8,(.24,.075,.05)),(43.6463,-79.3800,50,0,(.62,.43,.15)),(43.6480,-79.3793,35,0,(.42,.44,.45)),
- (43.66967,-79.38610,45,9,(.70,.70,.68)),(43.67115,-79.38914,40,0,(.36,.46,.5)),(43.67159,-79.38766,35,2,(.34,.26,.2)),(43.6535,-79.3841,70,4,(.48,.46,.42)),(43.6671,-79.3947,60,8,(.55,.56,.58)),(43.66445,-79.3995,75,6,(.42,.40,.37)),(43.6414,-79.3893,110,8,(.62,.62,.60)),
+ (43.66967,-79.38610,45,9,(.70,.70,.68)),(43.67186,-79.38991,40,0,(.52,.60,.62)),(43.67159,-79.38766,26,4,(.60,.55,.47)),(43.67153,-79.38833,22,4,(.34,.24,.17)),(43.66914,-79.38839,80,4,(.42,.33,.26)),(43.6725,-79.39027,28,4,(.80,.77,.72)),(43.6535,-79.3841,70,4,(.48,.46,.42)),(43.6671,-79.3947,60,8,(.55,.56,.58)),(43.66445,-79.3995,75,6,(.42,.40,.37)),(43.6414,-79.3893,110,8,(.62,.62,.60)),
  (43.64074,-79.37527,28,4,(.60,.53,.42)),(43.64102,-79.37635,28,4,(.60,.53,.42)),(43.6399,-79.3782,75,4,(.62,.55,.44)),(43.64184,-79.37906,28,9,(.72,.73,.74)),(43.64187,-79.37966,28,9,(.72,.73,.74)),(43.64411,-79.37766,55,0,(.07,.17,.33)),(43.6443,-79.3767,45,0,(.07,.17,.33)),
  (43.6420,-79.38159,28,1,(.62,.65,.66)),(43.6416,-79.38204,28,1,(.62,.65,.66)),(43.6594,-79.3830,55,0,(.22,.33,.42)),(43.65931,-79.38298,50,0,(.2,.31,.4)),(43.65547,-79.38918,45,0,(.2,.34,.44)),(43.6625,-79.3915,110,3,(.27,.13,.10)),(43.64533,-79.38462,45,0,(.34,.46,.55)),(43.6448,-79.37175,28,0,(.2,.3,.42)),(43.64455,-79.37102,28,0,(.2,.3,.42))]
 def style(M):
@@ -108,7 +108,7 @@ mesh('skytower',np.array(T,'f4'),attrs=dict(bh=np.full(n,hs),rnd=np.full(n,.2),s
 def ground(name,ext,step,zoff,hole=None):
     x=np.arange(ext[0],ext[2]+step,step).clip(None,ext[2]); y=np.arange(ext[1],ext[3]+step,step).clip(None,ext[3]); X,Y=np.meshgrid(x,y)
     import cv2; w=cv2.imread(f'data/{name}_water.png',0); fx=((X-ext[0])/(ext[2]-ext[0])*(w.shape[1]-1)).astype('f4'); fy=((ext[3]-Y)/(ext[3]-ext[1])*(w.shape[0]-1)).astype('f4')
-    wm=cv2.remap(cv2.blur(w,(9,9)),fx,fy,1)/255.; Z=ter(X.ravel(),Y.ravel()).reshape(X.shape); Z=np.where(wm>.02,np.minimum(Z*(1-wm),Z),Z); Z=np.where((wm>.5)&(Z<4),0,Z)+zoff
+    wm=cv2.remap(cv2.blur(w,(9,9)),fx,fy,1)/255.; Z=ter(X.ravel(),Y.ravel()).reshape(X.shape); lk=Z<9; Z=np.where((wm>.02)&lk,Z*(1-wm),Z); Z=np.where((wm>.5)&(Z<4),0,Z)+zoff
     ny,nx=X.shape; k=np.arange(ny*nx).reshape(ny,nx); q=np.stack([k[:-1,:-1],k[:-1,1:],k[1:,1:],k[:-1,:-1],k[1:,1:],k[1:,:-1]],-1).reshape(-1,3)
     if hole is not None:
         cx=X.ravel()[q].mean(1); cy=Y.ravel()[q].mean(1); q=q[~((cx>hole[0]+60)&(cx<hole[2]-60)&(cy>hole[1]+60)&(cy<hole[3]-60))]
@@ -121,15 +121,15 @@ def ground(name,ext,step,zoff,hole=None):
     wa=water(m); mx=m.n('ShaderNodeMixShader'); m.l(tx[1].outputs[0],mx.inputs[0]); m.l(d.outputs[0],mx.inputs[1]); m.l(wa.outputs[0],mx.inputs[2]); m.l(mx.outputs[0],m.o.inputs[0])
     o=mesh('ground_'+name,np.c_[X.ravel(),Y.ravel(),Z.ravel()],q,mat=m.m)
 def water(m):
-    b=m.n('ShaderNodeBsdfDiffuse'); b.inputs[0].default_value=(.012,.075,.17,1); w=m.n('ShaderNodeBsdfGlossy'); w.inputs[1].default_value=.22; w.inputs[0].default_value=(.75,.88,1,1); fr=m.n('ShaderNodeFresnel'); fr.inputs[0].default_value=1.33
+    b=m.n('ShaderNodeBsdfDiffuse'); b.inputs[0].default_value=(.008,.055,.13,1); w=m.n('ShaderNodeBsdfGlossy'); w.inputs[1].default_value=.22; w.inputs[0].default_value=(.75,.88,1,1); fr=m.n('ShaderNodeFresnel'); fr.inputs[0].default_value=1.33
     g=m.n('ShaderNodeNewGeometry'); h=None
     for sc_,st,di in((.035,.5,2.5),(.18,.5,.7),(.7,.35,.2)):
         z=m.n('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=sc_; z.inputs['Detail'].default_value=4; m.l(g.outputs['Position'],z.inputs['Vector']); bu=m.n('ShaderNodeBump'); bu.inputs['Strength'].default_value=st; bu.inputs['Distance'].default_value=di; m.l(z.outputs[0],bu.inputs['Height'])
         if h: m.l(h.outputs[0],bu.inputs['Normal'])
         h=bu
     for q in(b.inputs['Normal'],w.inputs['Normal'],fr.inputs['Normal']): m.l(h.outputs[0],q)
-    c=m.n('ShaderNodeMath',operation='MINIMUM'); c.inputs[1].default_value=.32; m.l(fr.outputs[0],c.inputs[0]); x=m.n('ShaderNodeMixShader'); m.l(c.outputs[0],x.inputs[0]); m.l(b.outputs[0],x.inputs[1]); m.l(w.outputs[0],x.inputs[2]); return x
-ne=np.load('data/near_ext.npy'); fe=np.load('data/far_ext.npy'); ground('near',ne,20.,0); ground('far',fe,60.,-.6,ne)
+    c=m.n('ShaderNodeMath',operation='MINIMUM'); c.inputs[1].default_value=.2; m.l(fr.outputs[0],c.inputs[0]); x=m.n('ShaderNodeMixShader'); m.l(c.outputs[0],x.inputs[0]); m.l(b.outputs[0],x.inputs[1]); m.l(w.outputs[0],x.inputs[2]); return x
+ne=np.load('data/near_ext.npy'); fe=np.load('data/far_ext.npy'); ground('near',ne,12.5,0); ground('far',fe,25.,-.4,ne)
 m=NT('lake'); m.l(water(m).outputs[0],m.o.inputs[0]); L=1.2e5; mesh('lake',np.array([[-L,-L,-2.5],[L,-L,-2.5],[L,L*.0+20000,-2.5],[-L,20000,-2.5]]),np.array([[0,1,2],[0,2,3]]),mat=m.m)
 # ---------- trees
 def leafmat(name,cols,bare=False):
@@ -139,7 +139,7 @@ def leafmat(name,cols,bare=False):
     m.l(oi.outputs['Random'],r.inputs[0]); d=m.n('ShaderNodeBsdfDiffuse'); m.l(r.outputs[0],d.inputs[0])
     if bare: m.l(d.outputs[0],m.o.inputs[0]); return m.m
     t=m.n('ShaderNodeBsdfTranslucent'); m.l(r.outputs[0],t.inputs[0]); x=m.n('ShaderNodeMixShader'); x.inputs[0].default_value=.35; m.l(d.outputs[0],x.inputs[1]); m.l(t.outputs[0],x.inputs[2]); m.l(x.outputs[0],m.o.inputs[0]); return m.m
-LM=leafmat('leaf',[(.075,.10,.025),(.15,.17,.035),(.23,.23,.04),(.17,.10,.055),(.30,.25,.05),(.11,.14,.03),(.19,.075,.05),(.18,.20,.035)]); BM=leafmat('twig',[(.075,.055,.042),(.13,.10,.08),(.1,.085,.06)],True); EM=leafmat('ever',[(.018,.035,.014),(.03,.05,.02)])
+LM=leafmat('leaf',[(.09,.13,.03),(.18,.23,.04),(.28,.32,.05),(.19,.15,.08),(.38,.37,.07),(.13,.18,.04),(.20,.12,.075),(.24,.29,.045)]); BM=leafmat('twig',[(.11,.095,.08),(.17,.15,.125),(.14,.125,.095)],True); EM=leafmat('ever',[(.018,.035,.014),(.03,.05,.02)])
 tc=bpy.data.collections.new('trees'); 
 def tree(i,mat,nl,size,shape):
     R=np.random.default_rng(i); nl=int(nl*3); size*=.6; d=R.normal(size=(nl,3)); d/=np.linalg.norm(d,axis=1,keepdims=True); rad=R.uniform(.55,1,nl)[:,None]**.5

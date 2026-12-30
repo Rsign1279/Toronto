@@ -12,8 +12,8 @@ def job(k):
     A=R[...,3]; m=score.MASK; Lr=lab(ref); T=cells(Lr,m); base=['sky_top','sky_mid','sky_hor','sky_left','haze']; s=(A<.02)&m; med=np.median(ref[s],0) if s.sum()>50 else np.array([200,215,230.])
     def el(rows): q=ref[rows][s[rows]]; return np.median(q,0) if len(q)>30 else med
     f=160/np.tan(np.radians(c['fov'])/2); g0.setdefault('top_el',float(max(4,c['pitch']+np.degrees(np.arctan(85/f))))); g0['mid_el']=g0['top_el']*.35
-    v0=np.r_[0,.0,0,0,1,1,np.log(12000),el(np.s_[:25]),el(np.s_[25:55]),el(np.s_[50:100]),el(np.s_[:60]),el(np.s_[50:100])]
-    S=np.r_[.8,.07,.07,.03,.25,.25,.7,np.full(12,9.),np.full(3,20.)]
+    v0=np.r_[0,.0,0,0,1,1,np.log(12000),el(np.s_[:25]),el(np.s_[25:55]),el(np.s_[50:100]),el(np.s_[:60]),.6*el(np.s_[50:100])+.4*np.array([185,203,220.])]
+    S=np.r_[.8,.07,.07,.03,.25,.25,.7,np.full(12,9.),np.full(3,7.)]
     def mk(x): v=v0+x*S; q=dict(g0); q.update(ev=float(v[0]),wb=[float(np.exp(v[1])),1.,float(np.exp(v[2]))],lift=float(np.clip(v[3],0,.12)),contrast=float(np.clip(v[4],.75,1.5)),sat=float(np.clip(v[5],.6,1.6)),vis=float(np.exp(np.clip(v[6],7.8,11)))); [q.__setitem__(n,[float(t) for t in np.clip(v[7+3*i:10+3*i],0,255)]) for i,n in enumerate(base)]; return q
     def cost(x):
         c['grade']=mk(x); L=lab(g.grade(R,Z,c).astype(float)); a=cells(L,m); e=np.linalg.norm(a-T,axis=1); fg=(A>.5)&m; sd=abs(L[fg].std(0)-Lr[fg].std(0)); return np.nanmean(e)+.35*sd.sum()+.12*(x**2).mean()

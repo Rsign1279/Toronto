@@ -1,0 +1,38 @@
+/* Procedural facades at real scale. sty: 0 curtain wall, 1 balcony condo, 2 concrete slab, 3 brick low-rise, 4 pale precast, 5 dark modernist, 6 concrete shaft, 7 bronze, 8 painted flat, 9 white wave balconies */
+float h1(float a){ return cellnoise(a*17.13+3.7); }
+shader facade(float bh=20, float rnd=.5, float sty=0, float zb=0, color tint=color(.5), float lit=0,
+  output color Col=0, output float Rough=.5, output float Ior=1.45, output normal Nout=N, output float Emit=0)
+{
+  normal n=normalize(Ng); if(dot(n,I)>0) n=-n; Nout=N; int s=(int)floor(sty+.5);
+  float r2=h1(rnd*91), r3=h1(rnd*53+9), vv=P[2]-zb; float dirt=noise("perlin",P*.03)*.5+noise("perlin",P*.35)*.25;
+  if(abs(n[2])>.5){ /* roofs */
+    if(s==8||s==7||s==6) Col=tint;
+    else if(bh<13){ Col=mix(color(.045,.043,.045),color(.12,.09,.075),r2); if(r3>.8) Col=color(.17,.165,.16); Col*=.85+.3*cellnoise(P*2); }
+    else { Col=mix(color(.10,.098,.095),color(.32,.315,.31),r2*r2*r2); if(r3>.93) Col=color(.13,.17,.06); }
+    Col*=1+.35*dirt; Rough=.92; return; }
+  vector t=normalize(vector(-n[1],n[0],0)); float uu=dot(P,t);
+  float fh=(s==0||s==4||s==5)?3.9:3.0; float fl=floor(vv/fh), fv=vv/fh-fl;
+  float md=1.5; if(s==1) md=1.6+1.4*r2; if(s==2) md=2.8+1.8*r2; if(s==3) md=2.6+r2; if(s==4) md=1.8+1.8*r3;
+  float cu=floor(uu/md), fu=uu/md-cu; float pane=cellnoise(cu*1.37+rnd*400,fl+.5);
+  color glass=mix(color(.11,.17,.195),color(.19,.275,.30),pane*pane)*mix(color(1),tint*2.6,.45);
+  if(rnd<.35) glass*=color(.9,1.15,1.1); else if(rnd>.8) glass*=color(.75,.75,.8);
+  if(pane>.86) glass=mix(glass,color(.34,.32,.28),.4); /* blinds */
+  int win=0; color wall=tint;
+  if(s==0){ win=(fv>.24)&&fu>.045; wall=(fv<=.24)?mix(tint*.45,color(.09,.12,.14),r2):color(.3,.31,.32); }
+  else if(s==5){ win=(fv>.28)&&fu>.13; wall=tint; glass*=.45; }
+  else if(s==9){ float bz=noise("perlin",vector(uu*.09+fl*.13,fl*.5,rnd*50)); win=(fv>.36+.25*bz)&&fu>.04; wall=tint; }
+  else if(s==1){ float bay=cellnoise(floor(uu/(md*3))+rnd*77); win=(fv>.1)&&fu>.05;
+     win=(fv>(bay>.45?.1:.05))&&fu>.05; if(fv<=.1) wall=(bay>.45)?mix(tint,color(.45,.45,.44),.5)*.85:mix(tint*.6,color(.14,.17,.18),.6);
+     else if(bay>.45&&fv<.43){ win=0; wall=mix(color(.24,.33,.35),tint,.4); }
+     else if(bay<.13){ win=0; wall=tint; } 
+     if(bay>.45&&fv>=.43) glass*=.8; }
+  else if(s==2){ win=(fv>.32&&fv<.83)&&(fu>.2&&fu<.84); if(r3>.55) win=(fv>.34&&fv<.84)&&fu>.07; if(fv<.07) wall=tint*1.12; }
+  else if(s==3){ win=(fv>.3&&fv<.78)&&(fu>.32&&fu<.68)&&vv<bh-.8; wall=tint*(.88+.24*cellnoise(uu*4.2,vv*13)); if(win==0&&fv>.24&&fv<.3&&fu>.28&&fu<.72) wall=color(.5,.48,.44); }
+  else if(s==4){ win=(fv>.26&&fv<.9)&&(fu>.3); }
+  else if(s==7){ win=(fv>.2)&&fu>.12; glass*=.5; }
+  if((s==1||s==0||s==2)&&vv<5.5){ win=fu>.06; glass*=.8; }
+  if(win){ Col=glass; Rough=.045+.05*pane; Ior=(s==0||s==5)?2.1:1.85;
+    float a_=0; float a=(cellnoise(cu+11.3,fl+rnd*200)-.5)*.022, b=(cellnoise(cu-7.1,fl+rnd*90)-.5)*.018; Nout=normalize(n+a*t+b*vector(0,0,1));
+    Emit=(cellnoise(cu+3.3+rnd*31,fl*1.7)<lit)?1:0; }
+  else { Col=wall*(1+.4*dirt); Rough=(s==0||s==7)?.35:.85; Ior=1.45; if(s==7) Ior=2.0; }
+}

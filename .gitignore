@@ -1,0 +1,7 @@
+data/
+renders/raw/
+*.blend*
+__pycache__/
+# third-party video stills: comparison only, unlicensed, never publish
+reference/
+!reference/FRAMES.md

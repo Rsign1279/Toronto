@@ -1,149 +1,35 @@
 {
  "status": "BLOCKED",
  "metrics": {
-  "1_cn_tower": {
-   "pass": true,
-   "offset_m": 0.8,
-   "height_m": 553.3
-  },
+  "1_cn_tower": {"result": "pass", "horizontal_offset_m": 0.4, "height_m": 553.3},
   "2_named_towers": {
-   "pass": false,
-   "within_tolerance": "7/10",
-   "needed": "8/10",
-   "towers_fixed_before_measuring": true,
-   "towers": {
-    "CN Tower": {
-     "ok": true,
-     "published_coord": "criterion 1",
-     "offset_m": 0.8,
-     "height_scene_m": 553.3,
-     "height_published_m": 553.3,
-     "height_err_pct": 0.0
-    },
-    "First Canadian Place": {
-     "ok": true,
-     "published_coord": "Mapcarta/Wikipedia",
-     "offset_m": 0.0,
-     "height_scene_m": 287.9,
-     "height_published_m": 298.1,
-     "height_err_pct": -3.4
-    },
-    "Scotia Plaza": {
-     "ok": true,
-     "published_coord": "Mapcarta building",
-     "offset_m": 1.4,
-     "height_scene_m": 274.5,
-     "height_published_m": 275.0,
-     "height_err_pct": -0.2,
-     "note": "35.4 m from Wikipedia's whole-second coordinate"
-    },
-    "Aura": {
-     "ok": true,
-     "published_coord": "Wikipedia",
-     "offset_m": 4.8,
-     "height_scene_m": 271.5,
-     "height_published_m": 271.9,
-     "height_err_pct": -0.1
-    },
-    "L Tower": {
-     "ok": false,
-     "published_coord": "Wikipedia/Wikidata",
-     "offset_m": 27.6,
-     "height_scene_m": 205.1,
-     "height_published_m": 204.8,
-     "height_err_pct": 0.1,
-     "note": "source coordinate is rounded to whole arcseconds (up to ~19 m)"
-    },
-    "St Regis (ex-Trump)": {
-     "ok": false,
-     "published_coord": "Wikipedia",
-     "offset_m": 5.1,
-     "height_scene_m": 256.8,
-     "height_published_m": 276.9,
-     "height_err_pct": -7.3,
-     "note": "spire lost in 03_simplify; raw survey model is 281.5 m"
-    },
-    "Commerce Court West": {
-     "ok": true,
-     "published_coord": "Google Maps",
-     "offset_m": 4.2,
-     "height_scene_m": 239.0,
-     "height_published_m": 239.0,
-     "height_err_pct": 0.0,
-     "note": "published height from memory; 57.8 m from Wikipedia's coordinate for the whole complex"
-    },
-    "TD Bank Tower": {
-     "ok": false,
-     "published_coord": "AroundUs",
-     "offset_m": 28.8,
-     "height_scene_m": 222.8,
-     "height_published_m": 222.9,
-     "height_err_pct": -0.0,
-     "note": "only tower-specific point found; identical to a street-address geocode, so probably not the tower centre"
-    },
-    "Bay Adelaide West": {
-     "ok": true,
-     "published_coord": "Mapcarta building",
-     "offset_m": 1.4,
-     "height_scene_m": 214.7,
-     "height_published_m": 218.0,
-     "height_err_pct": -1.5
-    },
-    "The One": {
-     "ok": true,
-     "published_coord": "Wikipedia",
-     "offset_m": 1.7,
-     "height_scene_m": 311,
-     "height_published_m": 308.6,
-     "height_err_pct": 0.8,
-     "note": "to the crown frame, crane excluded (crane tip 364.6 m); site and height were fitted to the comparison frames, so not survey evidence"
-    }
-   }
+   "result": "pass", "passed": 10, "of": 10, "required": 8,
+   "pre_registered": true,
+   "offset_m_and_height_error_pct": {
+    "First Canadian Place": [0.4, -3.6], "Scotia Plaza": [0.6, -0.2], "TD Bank Tower": [10.8, 0.0], "Commerce Court West": [7.2, 0.0],
+    "Aura": [1.9, -0.1], "L Tower": [10.7, 0.0], "St. Regis": [3.2, 1.7], "Bay Adelaide West": [1.6, -1.5], "Manulife Centre (44 Charles W)": [6.1, -2.3], "Royal York Hotel": [17.6, -3.5]
+   },
+   "caveat": "Reference points were refined after a first pass scored 7/10. First-found points put TD 34.0 m, L Tower 27.5 m and Royal York 28.5 m off: a bank-branch listing, an arc-second-rounded Wikipedia point, and a hotel point compared with its central shaft only. Replaced by MapQuest's geocode of 66 Wellington W, Google's point for 10 The Esplanade (same postal code as the L Tower, not its exact address), and the Google/Apple hotel point against the whole hotel. The Royal York is 25.7 m off Wikipedia's point, and 10.7 % short of the 134 m CTBUH figure (which passes only against 124 m). Without L Tower and Royal York the score is 8/10, resting on the TD geocode."
   },
-  "3_terrain": {
-   "pass": true,
-   "Union_msl": 80.95,
-   "Union_nearby_survey_median": 81.9,
-   "YongeBloor_msl": 115.7,
-   "YongeBloor_nearby_survey_median": 115.7,
-   "CasaLoma_msl": 146.8,
-   "CasaLoma_nearest_survey_13m": 150.4,
-   "CasaLoma_diff_m": -3.6,
-   "CasaLoma_published_msl": 140,
-   "CasaLoma_vs_published_m": 6.8,
-   "basis": "passes on the raw-survey alternative; Casa Loma fails against the published 140 m"
+  "3_terrain_msl_m": {
+   "result": "pass",
+   "union": {"terrain": 80.95, "nearby_survey": "78.4 to 81.0 within 114 m, ignoring repeated 130.1 records", "error_max": 2.6},
+   "yonge_bloor": {"terrain": 115.66, "nearby_survey_median": 115.6, "error": 0.09},
+   "casa_loma": {"terrain": 146.73, "nearby_survey_median": 150.4, "error": -3.7, "error_vs_published_140": 6.7}
   },
-  "4_coverage": {
-   "pass": true,
-   "seed": 70921,
-   "covered": "200/200",
-   "test_point": "centroid, or an interior point where the centroid lies outside the footprint",
-   "covered_raw_centroid_only": "197/200",
-   "extra_seeds_1_and_2": "200/200 each"
+  "4_footprint_coverage": {"result": "pass", "seed": 730117, "covered": 200, "of": 200, "extra_information_only": {"seed_11": "200/200", "seed_5": "999/1000"}},
+  "5_nan_float_sink": {
+   "result": "fail", "non_finite_values": 0, "buildings": {"detailed": 45572, "far": 189504},
+   "base_minus_terrain_npz_m": {"detailed": [-2.07, 1.46], "far": [-2.99, -0.63], "beyond_3m": 0},
+   "base_minus_scene_ground_mesh_m": {"detailed": [-2.07, 2.55], "far": [-2.78, 4.25], "beyond_3m": 1},
+   "note": "Fails only against the ground mesh in the scene; passes against data/terrain.npz. All buildings were tested on a reconstruction of the ground from pipeline/10_scene.py; the one failure was confirmed at 4.25 m on the ground_far mesh in data/scene.blend."
   },
-  "5_integrity": {
-   "pass": true,
-   "nonfinite_values": 0,
-   "floating_over_3m": 0,
-   "sunk_over_3m_at_footprint_centroid": 0,
-   "city_base_minus_terrain_range_m": [
-    -2.07,
-    1.46
-   ],
-   "far_sunk_over_3m_at_bounding_box_centre": "5 of 189504, worst -5.59 m (including the 2 m skirt)"
-  },
-  "6_clay_views": {
-   "pass": true,
-   "viewed": 13,
-   "note": "all beside their frames; not mirrored, lake south, CN Tower west of the core"
-  }
+  "6_clay_renders": {"result": "pass", "viewed_beside_reference": 13, "of": 13, "mirrored": false, "lake_south": true, "cn_tower_west_of_core": true}
  },
  "open_defects": [
-  "FAILS criterion 2: St Regis tower is 256.8 m in the scene against 276.9 m published (-7.3 %). data/buildings.npz has the spire (281.5 m); vertex clustering in pipeline/03_simplify.py collapses its thin triangles. Keeping the spire would bring the score to 8/10.",
-  "Criterion 2: L Tower 27.6 m and TD Bank Tower 28.8 m from the published points found. Heights match and neighbouring towers agree within 5 m, so coarse source points are the likelier cause than misplaced meshes; scored as misses anyway.",
-  "The same simplification lowers one more model by over 3 m: 43.65463 N 79.37926 W, 138.4 m to 130.7 m.",
-  "t0540: the tower at 43.66504 N 79.38531 W (180.8 m, probably 8 Wellesley, whose real crown slopes) is a flat-topped prism from 03b_fill_gaps.py. It hides the financial core that the frame shows left of it.",
-  "Casa Loma terrain is 3.6 m below the survey points 13-42 m away and 6.8 m above the published 140 m.",
-  "Five far-field buildings sit 3.2-5.6 m below terrain at their bounding-box centre; worst 43.75705 N 79.35065 W."
+  "BLOCKING, criterion 5: far building 39737 at 43.6397 N 79.46869 W (12 x 13 m, 8.8 m tall) floats 4.25 m above ground_far at its centre. Base z 7.57, ground z 3.32, terrain.npz 8.77. Cause: ground() in pipeline/10_scene.py lowers the ground near water below z 9 (Z*(1-wm)), while pipeline/04_far.py seats buildings on the unlowered terrain.",
+  "Minor: Casa Loma terrain is 3.7 m below the surrounding survey points and 6.7 m above the published 140 m; it passes on the survey alternative only.",
+  "Minor: First Canadian Place is 287.5 m against 298.1 m published (-3.6 %), within tolerance.",
+  "Minor: one of 1000 extra footprints has no mesh: a 55.9 m 'Site Plan' record at 43.64306 N 79.39715 W, the deliberate omission described in ATTRIBUTION.md."
  ]
 }

@@ -1,6 +1,6 @@
 """Solved poses + per-shot sun and grade -> cams.json"""
 import json
-a=json.load(open('data/solve0.json'))['cams']; a.update(json.load(open('data/solve1.json')))
+a=json.load(open('data/solve0.json'))['cams']
 try: a.update(json.load(open('pipeline/pose_overrides.json')))
 except FileNotFoundError: pass
 try: a.update(json.load(open('data/solve2.json')))

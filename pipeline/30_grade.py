@@ -27,7 +27,7 @@ def grade(C,Z,c):
     glow=cv2.GaussianBlur(np.maximum(o-.8,0).astype('f4'),(0,0),W/120); o=o+.25*glow
     lo=o@np.array([.2126,.7152,.0722]); o=np.maximum(lo[...,None]+(o-lo[...,None])*g.get('sat',1.),0)*np.array(g.get('wb',(1,1,1)))
     ct=g.get('contrast',1.); v=np.where(o<.6,o,.6+.4*np.tanh((o-.6)/.4)) ; s=np.clip(v,0,1)**(1/2.2); s=np.clip(.45*(np.maximum(s,1e-4)/.45)**ct,0,1) if ct!=1 else s
-    s=s+g.get('lift',0)*(1-s); sk=np.clip(sky,0,1)**(1/2.2); s=s*A+sk*(1-A); return (np.clip(s,0,1)*255+np.random.default_rng(0).normal(0,.8,s.shape)).clip(0,255).astype('u1')
+    s=s+g.get('lift',0)*(1-s); sk=np.clip(sky,0,1)**(1/2.2); q=1-np.exp(-np.maximum(Z-9000,0)/22000)[...,None]; s=s*(1-q)+np.clip(hor,0,1)**(1/2.2)*q; s=s*A+sk*(1-A); return (np.clip(s,0,1)*255+np.random.default_rng(0).normal(0,.8,s.shape)).clip(0,255).astype('u1')
 if __name__=='__main__':
     C=json.load(open(sys.argv[1])); os.makedirs(sys.argv[3],exist_ok=True)
     for p in sorted(glob.glob(sys.argv[2]+'/t*.exr')):
